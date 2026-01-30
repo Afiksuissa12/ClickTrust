@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign up</title>
+    <link rel="icon" href="images/Logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="styles/Sign.css">
+</head>
+<body>
+    <div class="video-background">
+        <video autoplay muted loop>
+            <source src="images/global2.mp4" type="video/mp4">
+        </video>
+        <div class="logo">
+            <img src="images/WhiteLogo.png" alt="My Logo" class="logo">
+        </div>
+    </div>
+    <div id="widget">
+        <a href="index.html">
+        <img src="images/homepage.png" alt="Image" id="widget-image"></a>
+    </div>
+    <div class="wrapper">
+    <div class="container" >
+        <h2>Sign up for ClickTrust</h2>
+        <form style="margin-top: -20px;" action="http://localhost:3300/addUser" method="post"><br>
+            <input type="number" name="ID" placeholder="ID" required><br><br>
+            <input type="text" name="FirstName" placeholder="First name" required><br><br>
+            <input type="text" name="LastName" placeholder="Last name" required><br><br>
+            <input type="email" name="Email" placeholder="Email" required><br><br>
+            <input type="password" name="Password" placeholder="Password" required><br><br>
+            <input type="tel" name="Phone" placeholder="Phone" required><br><br>
+            <input type="date" name="Birthday" placeholder="Birthday" required><br><br><br>
+            <div class="gender-options" name="Gender">
+                <input type="radio" id="male" name="Gender" value="male"><label for="male">Male</label>
+                <input type="radio" id="female" name="Gender" value="female"> <label for="female">Female</label>
+                <input type="radio" id="other" name="Gender" value="other"><label for="other">Other</label>
+            </div><br>
+            <div style=" align-items: center; margin-left: 15px;">
+                <input type="submit" value="Sign Up" id="signup-button" onclick="displayRadioValue()">
+                <div class="tooltip">
+                    <img src="images/questionMark.png" alt="Validation Info" id="question-mark">
+                    <span class="tooltiptext">
+                        <ul>
+                            <li>ID: Must contain exactly 9 digits.</li>
+                            <li>Password: Must contain only digits.</li>
+                            <li>Email: Must be valid.</li>
+                            <li>Phone: Must be unique.</li>
+                            <li>You must be 18+ to register.</li>
+                        </ul>
+                    </span>
+                </div>
+            </div>
+        </form><br>
+        <p>Already have an account?<a href="LogIn.html" style="display: flex;">log in here</a></p>
+     <p style="font-size: 12px;">By continuing with an account you agree to our <a href="TermsOfUse.html">Terms of Use</a> and acknowledge that you have read our <a href="PrivacyPolicy.html">Privacy Policy</a></p>
+    </div>
+</div>
+<script src="https://static.elfsight.com/platform/platform.js" data-use-service-core defer></script>
+<div class="elfsight-app-9499548e-2fe2-4f40-910f-3ad318347df0" data-elfsight-app-lazy></div>
+</body>
+<script>
+    window.addEventListener('DOMContentLoaded', () => {
+        const inputFields = document.querySelectorAll('input[type="text"], input[type="password"], input[type="number"]');
+        
+        inputFields.forEach(field => {
+            field.addEventListener('focus', () => {
+                field.placeholder = '';
+            });
+            
+            field.addEventListener('blur', () => {
+                if (!field.value) {
+                    field.placeholder = field.name;
+                }
+            });
+        });
+    });
+</script>
+
+<script>
+    Available = true;
+    function displayRadioValue() {
+        var ele = document.getElementsByName('Gender');
+        for (i = 0; i < ele.length; i++) {
+            if (ele[i].checked)
+                document.getElementById("result").innerHTML=ele[i].value;
+        }
+    }
+</script>
+
+<script>
+document.querySelector('form').addEventListener('submit', async function(event) {
+    event.preventDefault(); 
+
+    const id = document.querySelector('input[name="ID"]').value;
+    const firstName = document.querySelector('input[name="FirstName"]').value;
+    const lastName = document.querySelector('input[name="LastName"]').value;
+    const email = document.querySelector('input[name="Email"]').value;
+    const password = document.querySelector('input[name="Password"]').value;
+    const phone = document.querySelector('input[name="Phone"]').value;
+    const birthday = document.querySelector('input[name="Birthday"]').value;
+    const gender = document.querySelector('input[name="Gender"]:checked');
+
+    try {
+        const response = await fetch('/addUser', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                ID: id,
+                FirstName: firstName,
+                LastName: lastName,
+                Email: email,
+                Password: password,
+                Phone: phone,
+                Birthday: birthday,
+                Gender: gender ? gender.value : '',
+            })
+        });
+
+        const result = await response.json();
+        
+        if (!response.ok) {
+            alert(result.error || 'Error occurred');
+        } else {
+            const webhookUrl = "https://hook.eu1.make.com/u9vzqwbe0qljid753ewqbfugs4r8obqi";
+
+            const payload = {
+                message: "Someone signed up to ClickTrust1",
+                timestamp: new Date().toISOString(),
+                fname1: firstName,
+                lname1: lastName,
+                email1: email
+            };
+
+            fetch(webhookUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(payload),
+            })
+            .then(response => response.json())
+            alert('User registered successfully!');
+            window.location.href = '/welcome';
+        }
+    } catch (error) {
+        console.error('Error submitting form:', error);
+        alert('Error submitting form');
+    }
+});
+
+</script>
+
+</html>

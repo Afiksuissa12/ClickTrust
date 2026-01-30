@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us</title>
+    <link rel="icon" href="images/Logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="styles/Sign.css">
+</head>
+<body>
+    <div class="video-background">
+        <video autoplay muted loop>
+            <source src="images/CustomerService.mp4" type="video/mp4">
+        </video>
+    </div>
+    <div class="logo">
+        <img src="images/WhiteLogo.png" alt="My Logo" class="logo">
+    </div>
+    <div id="widget">
+        <a id="home-link" href="#"> 
+            <img src="images/homepage.png" alt="Image" id="widget-image"></a>
+    </div>
+    <div class="wrapper">
+    <div class="container" style="width: 40%">
+        <h2>Contact Us!</h2>
+        <form id="contactForm" method="POST">
+            <input type="text" name="Name" placeholder="Name" style="width: 55%" required><br><br>
+            <input type="text" name="Email" placeholder="Email" style="width: 55%" required><br><br>
+            <input type="number" name="Phone" placeholder="Phone" style="width: 55%" required><br><br><br>
+            <textarea id="Message" name="Massege" placeholder="Message" style="width: 95%" required></textarea>
+            <input type="submit" value="Submit" id="signup-button" style="margin-top: 15px;" onclick="addContact(event)">
+        </form>
+        <p>Address: Elie Wiesel St 2, Rishon LeTsiyon <br><br>
+           Email: info@ClickTrust.com <br><br>        
+           Phone: +972 50-4567890</p>
+    </div>
+</div>
+<script src="https://static.elfsight.com/platform/platform.js" data-use-service-core defer></script>
+<div class="elfsight-app-9499548e-2fe2-4f40-910f-3ad318347df0" data-elfsight-app-lazy></div>
+
+<script> // home page customer / admin
+
+    // Retrieve the email from session storage
+     const Email = sessionStorage.getItem('Email');
+  
+    // Determine the home page URL based on the user's role
+    let homePageUrl;
+    if (Email === null) { 
+      homePageUrl = '/index'; // Set home page URL to '/index' when email is null
+    } else if (Email === 'adire7399@gmail.com') {
+      homePageUrl = '/admin?Email=' + Email;
+    } else {
+      homePageUrl = '/customer?Email=' + Email;
+    }
+  
+     // Set the href attribute of the home link
+     const homeLink = document.getElementById('home-link');
+     homeLink.setAttribute('href', homePageUrl);
+</script>
+
+<script>
+
+    async function addContact(event) {
+      try {
+        event.preventDefault(); // Prevent default button action (e.g., form submission)
+    
+        if (confirm('Are you sure you want to send this message?')) {
+          await createContact(); // Create message
+        } else {
+          // User canceled the action
+          alert('Send message canceled.');
+        }
+      } catch (error) {
+        console.error('Error adding message:', error);
+      }
+    }
+
+    async function createContact() {
+      try {
+        const formData = new FormData(document.getElementById('contactForm'));
+        
+        const data = {};
+        formData.forEach((value, key) => {
+          data[key] = value;
+        });
+        
+        const response = await fetch('/addContact', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+    
+        if (!response.ok) {
+          const errorMessage = await response.text();
+          throw new Error(`Failed to create contact: ${errorMessage}`);
+        }
+    
+        console.log('Message send successfully');
+        alert('Message send successfully');
+        location.reload(); 
+    
+      } catch (error) {
+        console.error('Error creating message:', error);
+        console.log(error);
+      }
+    }
+    
+</script>
+</body>
+</html>
